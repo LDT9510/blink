@@ -1,3 +1,12 @@
+## XReaper notes
+- Fixed crash due to blink getting confused with my projects structure
+  and spamming too many file watchers.
+- Make `--no-compile` the default, watching and compiling sources causes
+  many issues, this way its better, just requires manually triggering
+  the build.
+
+## ====== Original README =======
+
 blink
 =====
 
