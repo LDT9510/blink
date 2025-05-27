@@ -167,7 +167,7 @@ void blink::application::run(const HANDLE blink_handle, const wchar_t *blink_env
 	{
 		std::string dir_name = _source_dir.string();
 
-		// filter out duplicates_source_dir.string()
+		// filter out duplicates
 		if (seen.find(dir_name) != seen.end()) continue;
 
 		seen.insert(dir_name);
