@@ -6,6 +6,7 @@
 #include "blink.hpp"
 #include "coff_reader.hpp"
 #include <algorithm>
+#include <set>
 
 static void add_unique_path(std::vector<std::filesystem::path> &paths, const std::filesystem::path &path)
 {
@@ -160,15 +161,24 @@ void blink::application::run(const HANDLE blink_handle, const wchar_t *blink_env
 	std::vector<scoped_handle> dir_handles;
 	std::vector<scoped_handle> event_handles;
 	std::vector<notification_info> notification_infos;
-	for (auto it = _source_dirs.begin(); it != _source_dirs.end(); ++it)
+	std::set<std::string> seen;
+
+	for (auto& _source_dir : _source_dirs)
 	{
-		print("Starting file system watcher for '" + it->string() + "' ...");
+		std::string dir_name = _source_dir.string();
+
+		// filter out duplicates_source_dir.string()
+		if (seen.find(dir_name) != seen.end()) continue;
+
+		seen.insert(dir_name);
+
+		print("Starting file system watcher for '" + dir_name + "' ...");
 
 		scoped_handle &dir_handle = dir_handles.emplace_back();
 		event_handles.emplace_back();
 		notification_infos.emplace_back();
 
-		dir_handle = CreateFileW(it->c_str(), FILE_LIST_DIRECTORY, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OVERLAPPED, nullptr);
+		dir_handle = CreateFileW(_source_dir.c_str(), FILE_LIST_DIRECTORY, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OVERLAPPED, nullptr);
 		if (dir_handle == INVALID_HANDLE_VALUE)
 		{
 			print("  Error: Could not open directory handle (error code " + std::to_string(GetLastError()) + ").");
@@ -383,14 +393,14 @@ void blink::application::read_import_address_table(const BYTE *image_base)
 bool blink::application::set_watch(const HANDLE dir_handle, scoped_handle &event_handle, notification_info &target_info)
 {
 	event_handle = target_info.overlapped.hEvent = CreateEvent(nullptr, TRUE, FALSE, nullptr);
-	if (event_handle == NULL)
+	if (event_handle == nullptr)
 	{
 		print("  Error: CreateEvent failed.");
 		return false;
 	}
 
 	DWORD size = 0;
-	if (!ReadDirectoryChangesW(dir_handle, reinterpret_cast<FILE_NOTIFY_INFORMATION *>(target_info.p_info.data()), static_cast<DWORD>(target_info.p_info.size()), TRUE, FILE_NOTIFY_CHANGE_LAST_WRITE | FILE_NOTIFY_CHANGE_FILE_NAME, &size, &target_info.overlapped, nullptr))
+	if (!ReadDirectoryChangesW(dir_handle, target_info.p_info.data(), static_cast<DWORD>(target_info.p_info.size()), TRUE, FILE_NOTIFY_CHANGE_LAST_WRITE | FILE_NOTIFY_CHANGE_FILE_NAME, &size, &target_info.overlapped, nullptr))
 	{
 		print("  Error: ReadDirectoryChangesW failed.");
 		return false;

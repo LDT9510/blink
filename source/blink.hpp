@@ -59,7 +59,7 @@ namespace blink
 		bool read_debug_info(const uint8_t *image_base);
 		void read_import_address_table(const uint8_t *image_base);
 
-		bool set_watch(void *const dir_handle, scoped_handle &event_handle, notification_info &target_info);
+		static bool set_watch(void *dir_handle, scoped_handle &event_handle, notification_info &target_info);
 
 		std::string build_compile_command_line(const std::filesystem::path &source_file, std::filesystem::path &object_file) const;
 

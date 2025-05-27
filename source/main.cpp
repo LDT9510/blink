@@ -28,7 +28,7 @@ extern "C" void _initterm(_PVFV *beg, _PVFV *end);
 
 HANDLE console = INVALID_HANDLE_VALUE;
 char blink_pipe_name[MAX_PATH];
-bool compile_source = true;
+bool compile_source = false;
 #define MAX_ENVIRONMENT_LENGTH 32767 // max for Windows
 wchar_t blink_environment[MAX_ENVIRONMENT_LENGTH];
 wchar_t blink_working_directory[MAX_PATH];
