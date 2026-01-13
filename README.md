@@ -1,4 +1,6 @@
-## XReaper notes
+## LDT notes
+- This branch adapts the project to my personal needs, it is not intended to be a general solution
+  not be an improvemente over the original project.
 - Fixed crash due to blink getting confused with my projects structure
   and spamming too many file watchers.
 - Make `--no-compile` the default, watching and compiling sources causes
